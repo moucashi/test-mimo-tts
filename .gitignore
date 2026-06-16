@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.python-version
+.venv/
+venv/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Local config
+.env
+
+# Generated audio
+tmp/
+*.wav
+*.mp3
+*.pcm
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
