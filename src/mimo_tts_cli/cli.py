@@ -5,7 +5,9 @@ import base64
 import mimetypes
 import os
 import sys
+import uuid
 import wave
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,12 +27,12 @@ def main(argv: list[str] | None = None) -> int:
 
     model = choose_model(args)
     request = build_request(args, model)
+    output = resolve_output_path(args)
 
     if args.dry_run:
-        print_request_summary(args.base_url, model, request)
+        print_request_summary(args.base_url, model, request, output)
         return 0
 
-    output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
 
     api_key = os.environ.get(args.api_key_env)
@@ -69,8 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--text", default="", help="要合成的文本，会放入 assistant 消息。")
     parser.add_argument(
         "--output",
-        default="output.wav",
-        help="输出音频路径。非流式会按 --format 写入；流式会保存为 WAV。",
+        default=None,
+        help="输出音频路径；省略时自动生成文件名。",
     )
     parser.add_argument(
         "--style",
@@ -186,6 +188,16 @@ def build_request(args: argparse.Namespace, model: str) -> dict[str, Any]:
     }
 
 
+def resolve_output_path(args: argparse.Namespace) -> Path:
+    if args.output:
+        return Path(args.output)
+
+    extension = "wav" if args.stream else args.format
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    suffix = uuid.uuid4().hex[:8]
+    return Path(f"mimo-tts-{timestamp}-{suffix}.{extension}")
+
+
 def synthesize_once(client: Any, request: dict[str, Any], output: Path) -> None:
     response = client.chat.completions.create(**request)
     message = get_field(get_field(response, "choices")[0], "message")
@@ -263,9 +275,15 @@ def get_field(value: Any, name: str) -> Any:
     return getattr(value, name, None)
 
 
-def print_request_summary(base_url: str, model: str, request: dict[str, Any]) -> None:
+def print_request_summary(
+    base_url: str,
+    model: str,
+    request: dict[str, Any],
+    output: Path,
+) -> None:
     print(f"接口地址：{base_url}")
     print(f"模型：{model}")
+    print(f"输出路径：{output}")
     print(f"消息数：{len(request['messages'])}")
     print(f"音频格式：{request['audio']['format']}")
     print(f"流式输出：{request['stream']}")

@@ -29,8 +29,10 @@ $env:MIMO_BASE_URL="https://token-plan-cn.xiaomimimo.com/v1"
 使用内置音色生成 WAV：
 
 ```powershell
-uv run mimo-tts-demo --text "你好，我是 MiMo TTS 命令行演示。" --output output.wav
+uv run mimo-tts-demo --text "你好，我是 MiMo TTS 命令行演示。"
 ```
+
+未指定 `--output` 时，会自动生成类似 `mimo-tts-20260616-103015-a1b2c3d4.wav` 的文件名。
 
 指定音色和风格：
 
@@ -39,7 +41,7 @@ uv run mimo-tts-demo `
   --text "老板，好消息！这次结果出来了，我们真的做到了。" `
   --style "明亮、轻快、带一点难掩的兴奋，语速稍快。" `
   --voice Chloe `
-  --output output.wav
+  --output good-news.wav
 ```
 
 流式输出会按文档要求请求 `pcm16`，并保存为 24kHz、单声道、PCM16 WAV：
@@ -80,6 +82,7 @@ uv run python -m mimo_tts_cli --text "直接运行模块也可以。" --output o
 - `--voice-description`：音色设计描述；传入后默认使用 `mimo-v2.5-tts-voicedesign`。
 - `--voice-sample`：用于音色克隆的 `.mp3` 或 `.wav` 参考音频；传入后默认使用 `mimo-v2.5-tts-voiceclone`。
 - `--stream`：启用流式输出；请求格式会切换为 `pcm16`，本地封装成 WAV 文件。
+- `--output`：输出音频路径；省略时自动生成文件名。非流式扩展名跟随 `--format`，流式固定为 `.wav`。
 - `--base-url`：覆盖接口地址，默认读取 `MIMO_BASE_URL`，再回退到 `https://api.xiaomimimo.com/v1`。
 
 查看完整参数：
